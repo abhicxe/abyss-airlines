@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abyss Airlines</title>
+<meta name="claude:search" content="A website for an aircraft collection, with a folder for each aircraft type holding photos by airline. Visitors can search by type, airline or registration.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e4e8ea;--card:#fff;--ink:#14263a;--mute:#546577;--line:#b9c3cb;--tab:#f2c230;--tabink:#14263a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1b29;--card:#1a2a3c;--ink:#eaf0f4;--mute:#a3b2c0;--line:#3a4d61}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1b29;--card:#1a2a3c;--ink:#eaf0f4;--mute:#a3b2c0;--line:#3a4d61}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,sans-serif}
+main{max-width:760px;margin:auto;padding:32px 16px}
+h1{font:700 clamp(2.6rem,11vw,4.6rem)/.95 "Barlow Condensed",sans-serif;margin:0 0 8px}
+p{margin:0 0 16px;color:var(--mute)}
+input,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px 12px}
+input{width:100%;margin-bottom:8px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+button[aria-pressed="true"]{background:var(--tab);color:var(--tabink);border-color:var(--tab)}
+details{background:var(--card);border:1px solid var(--line);margin-bottom:8px}
+summary{display:grid;grid-template-columns:76px 1fr;cursor:pointer;list-style:none}
+summary b{background:var(--tab);color:var(--tabink);display:grid;place-items:center;font:700 1.5rem "Barlow Condensed",sans-serif}
+summary span{padding:10px 14px}
+summary strong{display:block;font:600 1.5rem/1.1 "Barlow Condensed",sans-serif}
+small{color:var(--mute);font-size:.95rem}
+details p{padding:12px 14px;margin:0;border-top:1px dashed var(--line)}
+:focus-visible{outline:3px solid var(--tab);outline-offset:2px}
+figure{margin:0;padding:12px;border-top:1px dashed var(--line)}img{max-width:100%;display:block}figcaption strong,figcaption small{display:block}
+</style>
+</head>
+<body>
+<main>
+<h1>Abyss Airlines</h1>
+<p id="count"></p>
+<input id="q" type="search" placeholder="Search by type, airline or registration" aria-label="Search aircraft">
+
+<section id="list"></section>
+</main>
+<script>
+const folders=[{type:"Airbus A320-251N",note:"A320neo",photos:[
+{airline:"Air India",reg:"VT-RTN",src:"air-india.jpg",info:"New livery"},
+{airline:"IndiGo",reg:"VT-IPM",src:"indigo.jpg",info:"Photo: Ilya Deineko / JetPhotos"}]}];
+const others=["Supermarine Spitfire","Cessna 172 Skyhawk","General Dynamics F-16 Fighting Falcon"];
+const el=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e};
+function draw(){
+ const s=q.value.trim().toLowerCase();let n=0;
+ list.replaceChildren();
+ for(const f of folders){
+  const hit=f.photos.filter(p=>(f.type+" "+f.note+" "+p.airline+" "+p.reg).toLowerCase().includes(s));
+  if(!hit.length)continue;
+  const box=el("details"),sum=el("summary"),info=el("span");box.open=true;
+  info.append(el("strong",f.type),el("small",f.note+", "+hit.length+" airlines shown"));
+  sum.append(el("b","320"),info);box.append(sum);
+  for(const p of hit){const fig=el("figure"),img=el("img");img.src=p.src;img.alt=p.airline+" "+f.type+" "+p.reg;
+   const cap=el("figcaption");cap.append(el("strong",p.airline),el("small",p.reg+". "+p.info));
+   fig.append(img,cap);box.append(fig);n++}
+  list.append(box);
+ }
+ const o=others.filter(x=>x.toLowerCase().includes(s));
+ if(o.length){list.append(el("h2","Other example aircraft"));for(const x of o)list.append(el("p",x))}
+ count.textContent=n+" airline photos";
+ if(!n&&!o.length)list.append(el("p","Nothing matches. Try another airline or registration."));
+}
+q.oninput=draw;draw();
+</script>
+</body>
+</html>
